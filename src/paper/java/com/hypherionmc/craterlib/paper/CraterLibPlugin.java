@@ -27,7 +27,7 @@ public class CraterLibPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         CraterEventBus.INSTANCE.postEvent(new CraterRegisterCommandEvent(
-                (cmd) -> MinecraftServer.getServer().createCommandSourceStack().dispatcher().register(cmd.unwrap())
+                (cmd) -> MinecraftServer.getServer().getCommands().upstreamDispatcher.register(cmd.unwrap())
         ));
         getServer().getPluginManager().registerEvents(listener, this);
         getServer().getScheduler().scheduleSyncDelayedTask(this, listener::onServerStarted);

@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -79,11 +80,11 @@ public class ClothConfigButtonEntry extends AbstractConfigListEntry<Void> {
         }
 
         button.setY(y + (entryHeight - 20) / 2);
-        button.extractRenderState(matrices, mouseX, mouseY, delta);
+        button.extractRenderState(matrices);
 
         if (hasDeleteButton) {
             deleteButton.setY(y + (entryHeight - 20) / 2);
-            deleteButton.extractRenderState(matrices, mouseX, mouseY, delta);
+            deleteButton.extractRenderState(matrices);
         }
     }
 
@@ -124,5 +125,10 @@ public class ClothConfigButtonEntry extends AbstractConfigListEntry<Void> {
     @Override
     public boolean isEdited() {
         return wasEdited;
+    }
+
+    @Override
+    public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+        return NarrationPriority.NONE;
     }
 }

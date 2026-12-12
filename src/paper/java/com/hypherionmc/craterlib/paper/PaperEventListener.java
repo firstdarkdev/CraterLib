@@ -100,7 +100,7 @@ public class PaperEventListener implements Listener {
 
             String cmd = event.getMessage().substring(1);
 
-            CommandDispatcher<CommandSourceStack> dispatcher = MinecraftServer.getServer().getCommands().getDispatcher();
+            CommandDispatcher<CommandSourceStack> dispatcher = MinecraftServer.getServer().getCommands().upstreamDispatcher;
             ParseResults<CommandSourceStack> parseResults = dispatcher.parse(cmd, stack);
             CraterCommandEvent commandEvent = CraterCommandEvent.of(cmd, getCommandString(parseResults), getPlayer(parseResults), getTarget(parseResults), getMessage(parseResults));
             CraterEventBus.INSTANCE.postEvent(commandEvent);
@@ -114,7 +114,7 @@ public class PaperEventListener implements Listener {
 
             String cmd = event.getCommand();
 
-            CommandDispatcher<CommandSourceStack> dispatcher = MinecraftServer.getServer().getCommands().getDispatcher();
+            CommandDispatcher<CommandSourceStack> dispatcher = MinecraftServer.getServer().getCommands().upstreamDispatcher;
             ParseResults<CommandSourceStack> parseResults = dispatcher.parse(cmd, stack);
             CraterCommandEvent commandEvent = CraterCommandEvent.of(cmd, getCommandString(parseResults), getPlayer(parseResults), getTarget(parseResults), getMessage(parseResults));
             CraterEventBus.INSTANCE.postEvent(commandEvent);

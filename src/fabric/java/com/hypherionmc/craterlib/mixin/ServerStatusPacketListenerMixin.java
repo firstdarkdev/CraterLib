@@ -42,7 +42,8 @@ public class ServerStatusPacketListenerMixin {
                             status.players(),
                             status.version(),
                             status.favicon(),
-                            status.enforcesSecureChat()
+                            status.enforcesSecureChat(),
+                            status.contact()
                     )
             ));
         }

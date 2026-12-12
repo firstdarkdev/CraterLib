@@ -44,6 +44,7 @@ public class ServerStatusPacketListenerMixin {
                             status.version(),
                             status.favicon(),
                             status.enforcesSecureChat(),
+                            status.contact(),
                             status.forgeData()
                     )
             ));
