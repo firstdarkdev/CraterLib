@@ -19,8 +19,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.*;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
@@ -42,7 +41,13 @@ public class CraterCommandImpl implements CraterCommand {
     @Override
     public CraterCommandImpl requiresPermission(int perm) {
         this.permLevel = perm;
-        this.mojangCommand.requires(this::checkPermission);
+
+        if (CraterLoader.getLoaderType() == LoaderType.PAPER) {
+            this.mojangCommand.requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.byId(perm)))));
+        } else {
+            this.mojangCommand.requires(new CraterPermissionCommandCheck<>(this::checkPermission));
+        }
+
         return this;
     }
 

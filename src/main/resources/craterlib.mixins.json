@@ -4,6 +4,7 @@
   "package": "com.hypherionmc.craterlib.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "CommandBoxMixin",
     "events.StoredUserEntryAccessor",
     "events.WhitelistMixin",
     "events.accessors.ParseBoxResultAccessor"
