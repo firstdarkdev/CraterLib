@@ -5,6 +5,7 @@ import com.hypherionmc.craterlib.api.game.text.Text;
 import com.hypherionmc.craterlib.impl.api.world.entity.player.BridgedPlayer;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.function.Supplier;
@@ -19,7 +20,8 @@ public class BridgedCommandSourceStack implements CraterCommandSourceStack {
         if (!internal.getLevel().getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK)) {
             internal.sendSystemMessage(supplier.get().toGame());
         } else {
-            internal.sendSuccess(() -> supplier.get().toGame(), bl);
+            // Paper Conflicts with this somehow, so the cast is needed
+            internal.sendSuccess((Supplier<net.minecraft.network.chat.Component>) () -> supplier.get().toGame(), bl);
         }
     }
 
@@ -30,7 +32,8 @@ public class BridgedCommandSourceStack implements CraterCommandSourceStack {
 
     @Override
     public void sendFailure(Text text) {
-        internal.sendFailure(text.toGame());
+        // Paper Conflicts with this somehow, so the cast is needed
+        internal.sendFailure((net.minecraft.network.chat.Component) text.toGame());
     }
 
     @Override

@@ -33,7 +33,8 @@ public final class BridgedFakePlayer implements CraterFakePlayer {
 
     @Override
     public void onSuccess(Supplier<Text> message, boolean bl) {
-        internal.sendSuccess(() -> message.get().toGame(), bl);
+        // Paper Conflicts with this somehow, so the cast is needed
+        internal.sendSuccess((Supplier<net.minecraft.network.chat.Component>) () -> message.get().toGame(), bl);
     }
 
     @ApiStatus.Internal
