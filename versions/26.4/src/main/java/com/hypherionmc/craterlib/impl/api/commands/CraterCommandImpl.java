@@ -11,16 +11,16 @@ import com.hypherionmc.craterlib.impl.api.authlib.BridgedGameProfile;
 import com.hypherionmc.craterlib.impl.api.world.entity.player.BridgedPlayer;
 import com.hypherionmc.craterlib.impl.compat.LuckPermsCompatImpl;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.*;
 import org.jetbrains.annotations.ApiStatus;
@@ -73,10 +73,10 @@ public class CraterCommandImpl implements CraterCommand {
 
     @Override
     public CraterCommandImpl withBoolArgument(String key, CommandExecutorWithArgs<Boolean> executor) {
-        this.mojangCommand.then(Commands.argument(key, BoolArgumentType.bool())
+        this.mojangCommand.then(Commands.argument(key, BooleanArgument.bool())
                 .executes(context -> executor.run(
                         BridgedPlayer.wrap(context.getSource().getPlayer()),
-                        BoolArgumentType.getBool(context, key),
+                        BooleanArgument.getBool(context, key),
                         BridgedCommandSourceStack.wrap(context.getSource())
                 )));
         return this;
@@ -84,10 +84,10 @@ public class CraterCommandImpl implements CraterCommand {
 
     @Override
     public CraterCommandImpl withWordArgument(String key, CommandExecutorWithArgs<String> executor) {
-        this.mojangCommand.then(Commands.argument(key, StringArgumentType.word())
+        this.mojangCommand.then(Commands.argument(key, StringArgument.word())
                 .executes(context -> executor.run(
                         BridgedPlayer.wrap(context.getSource().getPlayer()),
-                        StringArgumentType.getString(context, key),
+                        StringArgument.getString(context, key),
                         BridgedCommandSourceStack.wrap(context.getSource())
                 )));
         return this;
@@ -95,10 +95,10 @@ public class CraterCommandImpl implements CraterCommand {
 
     @Override
     public CraterCommandImpl withStringArgument(String key, CommandExecutorWithArgs<String> executor) {
-        this.mojangCommand.then(Commands.argument(key, StringArgumentType.string())
+        this.mojangCommand.then(Commands.argument(key, StringArgument.string())
                 .executes(context -> executor.run(
                         BridgedPlayer.wrap(context.getSource().getPlayer()),
-                        StringArgumentType.getString(context, key),
+                        StringArgument.getString(context, key),
                         BridgedCommandSourceStack.wrap(context.getSource())
                 )));
         return this;
@@ -106,10 +106,10 @@ public class CraterCommandImpl implements CraterCommand {
 
     @Override
     public CraterCommandImpl withPhraseArgument(String key, CommandExecutorWithArgs<String> executor) {
-        this.mojangCommand.then(Commands.argument(key, StringArgumentType.greedyString())
+        this.mojangCommand.then(Commands.argument(key, StringArgument.greedyString())
                 .executes(context -> executor.run(
                         BridgedPlayer.wrap(context.getSource().getPlayer()),
-                        StringArgumentType.getString(context, key),
+                        StringArgument.getString(context, key),
                         BridgedCommandSourceStack.wrap(context.getSource())
                 )));
         return this;
@@ -117,10 +117,10 @@ public class CraterCommandImpl implements CraterCommand {
 
     @Override
     public CraterCommandImpl withIntegerArgument(String key, CommandExecutorWithArgs<Integer> executor) {
-        this.mojangCommand.then(Commands.argument(key, IntegerArgumentType.integer())
+        this.mojangCommand.then(Commands.argument(key, IntegerArgument.integer())
                 .executes(context -> executor.run(
                         BridgedPlayer.wrap(context.getSource().getPlayer()),
-                        IntegerArgumentType.getInteger(context, key),
+                        IntegerArgument.getInteger(context, key),
                         BridgedCommandSourceStack.wrap(context.getSource())
                 )));
         return this;
