@@ -1,3 +1,3 @@
-**API Changes**:
+**Bug Fixes**:
 
-- Add API method to send messages to players without them appearing in the logs (needed for SDL in large servers)
+- Fix command errors and crashes due to new mojang command system.... AGAIN
