@@ -16,9 +16,12 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.*;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -27,7 +30,7 @@ import java.util.List;
 public class CraterCommandImpl implements CraterCommand {
 
     private final LiteralArgumentBuilder<CommandSourceStack> mojangCommand;
-    private int permLevel = 4;
+    private Integer permLevel;
     private String luckPermNode = "";
 
     CraterCommandImpl(LiteralArgumentBuilder<CommandSourceStack> cmd) {
@@ -41,13 +44,6 @@ public class CraterCommandImpl implements CraterCommand {
     @Override
     public CraterCommandImpl requiresPermission(int perm) {
         this.permLevel = perm;
-
-        if (CraterLoader.getLoaderType() == LoaderType.PAPER) {
-            this.mojangCommand.requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.byId(perm)))));
-        } else {
-            this.mojangCommand.requires(new CraterPermissionCommandCheck<>(this::checkPermission));
-        }
-
         return this;
     }
 
@@ -138,22 +134,47 @@ public class CraterCommandImpl implements CraterCommand {
 
     @ApiStatus.Internal
     public void register(CommandDispatcher<CommandSourceStack> stack) {
-        stack.register(this.mojangCommand);
+        stack.register(unwrapInternal());
     }
 
     private boolean checkPermission(CommandSourceStack stack) {
-        try {
-            if (!CraterLoader.isModLoaded("luckperms") || CraterLoader.getLoaderType() == LoaderType.PAPER || !stack.isPlayer() || luckPermNode.isEmpty())
-                return stack.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(this.permLevel)));
+        if (stack.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(permLevel))))
+            return true;
 
-            return LuckPermsCompatImpl.INSTANCE.hasPermission(stack.getPlayer(), this.luckPermNode) || stack.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(this.permLevel)));
-        } catch (Exception e) {
-            return stack.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(this.permLevel)));
+        try {
+            return stack.isPlayer() && LuckPermsCompatImpl.INSTANCE.hasPermission(stack.getPlayer(), luckPermNode);
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> unwrapInternal() {
-        return mojangCommand;
+        if (permLevel == null)
+            return mojangCommand;
+
+        if (luckPermNode.isEmpty() || CraterLoader.getLoaderType() == LoaderType.PAPER || !CraterLoader.isModLoaded("luckperms"))
+            return mojangCommand.requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.byId(permLevel)))));
+
+        return (LiteralArgumentBuilder<CommandSourceStack>) guard(mojangCommand.build());
+    }
+
+    private ArgumentBuilder<CommandSourceStack, ?> guard(CommandNode<CommandSourceStack> node) {
+        var builder = node.createBuilder();
+        var executor = node.getCommand();
+
+        if (executor != null) {
+            builder.executes(context -> {
+                if (!checkPermission(context.getSource()))
+                    throw new SimpleCommandExceptionType(Component.translatable("commands.help.failed")).create();
+
+                return executor.run(context);
+            });
+        }
+
+        for (var child : node.getChildren())
+            builder.then(guard(child));
+
+        return builder;
     }
 }
